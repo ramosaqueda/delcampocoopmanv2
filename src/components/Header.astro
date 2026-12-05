@@ -1,5 +1,20 @@
 ---
+import { Image } from "astro:assets";
+import emblema from "../assets/brand/logo-emblema.png";
+// Navegación principal. Los enlaces a secciones de la home usan "/#..." para
+// funcionar también desde las páginas internas.
+import { getClientes } from "../lib/content";
 
+// "Clientes" solo aparece cuando hay al menos un logo publicado (si no, la sección no existe).
+const hasClientes = (await getClientes()).length > 0;
+
+const links = [
+  { href: "/servicios", label: "Servicios" },
+  { href: "/recursos#conoce-mas", label: "Conoce más" },
+  ...(hasClientes ? [{ href: "/#clientes", label: "Clientes" }] : []),
+  { href: "/equipo", label: "Nuestro Equipo" },
+  { href: "/#contact", label: "Contacto" },
+];
 ---
 
 <header
@@ -9,46 +24,103 @@
     <div
       class="max-w-[1280px] w-full px-6 lg:px-10 h-20 flex items-center justify-between"
     >
-      <div class="flex items-center gap-3 text-white group cursor-pointer">
-        <span class="material-symbols-outlined text-primary text-3xl"
-          >balance</span
-        >
-        <h2
-          class="font-serif text-xl md:text-2xl font-bold tracking-wide text-white group-hover:text-primary transition-colors"
+      <a href="/" class="flex items-center gap-3 text-white group">
+        <Image
+          src={emblema}
+          alt=""
+          height={88}
+          class="h-10 md:h-11 w-auto"
+          loading="eager"
+        />
+        <span
+          class="font-serif text-xl md:text-2xl font-bold tracking-wide text-white group-hover:text-dcc-gold transition-colors"
         >
           Del Campo Coopman
-        </h2>
-      </div>
-      <nav class="hidden md:flex items-center gap-8">
+        </span>
+      </a>
+      <nav class="hidden lg:flex items-center gap-8" aria-label="Principal">
+        {
+          links.map((l) => (
+            <a
+              class="text-sm font-medium text-slate-300 hover:text-white hover:underline decoration-dcc-gold underline-offset-8 transition-colors"
+              href={l.href}
+            >
+              {l.label}
+            </a>
+          ))
+        }
         <a
-          class="text-sm font-medium text-slate-300 hover:text-white hover:underline decoration-primary underline-offset-8 transition-all"
-          href="#services">Servicios</a
-        >
-        <a
-          class="text-sm font-medium text-slate-300 hover:text-white hover:underline decoration-primary underline-offset-8 transition-all"
-          href="#about">La Firma</a
-        >
-        <a
-          class="text-sm font-medium text-slate-300 hover:text-white hover:underline decoration-primary underline-offset-8 transition-all"
-          href="#founder">Fundadora</a
-        >
-        <a
-          class="text-sm font-medium text-slate-300 hover:text-white hover:underline decoration-primary underline-offset-8 transition-all"
-          href="#insights">Insights</a
-        >
-        <a
-          class="text-sm font-medium text-slate-300 hover:text-white hover:underline decoration-primary underline-offset-8 transition-all"
-          href="#contact">Contacto</a
-        >
-        <button
-          class="flex items-center justify-center rounded-lg h-10 px-6 bg-primary hover:bg-primary-hover text-background-dark text-sm font-bold tracking-wide transition-all transform hover:scale-105 shadow-[0_0_15px_rgba(212,164,17,0.3)]"
+          href="/#contact"
+          class="flex items-center justify-center rounded-lg h-11 px-6 bg-dcc-gold hover:brightness-110 text-dcc-navy text-sm font-bold tracking-wide transition-all shadow-lg shadow-dcc-gold/20"
         >
           Agendar Consulta
-        </button>
+        </a>
       </nav>
-      <button class="md:hidden text-white">
-        <span class="material-symbols-outlined text-3xl">menu</span>
+      <button
+        type="button"
+        class="lg:hidden flex items-center justify-center w-11 h-11 text-white"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        aria-label="Abrir menú"
+        data-menu-toggle
+      >
+        <span class="material-symbols-outlined text-3xl" aria-hidden="true">menu</span>
       </button>
     </div>
   </div>
+  <nav
+    id="mobile-menu"
+    class="lg:hidden hidden border-t border-white/10 bg-dcc-navy"
+    aria-label="Principal (móvil)"
+  >
+    <ul class="px-6 py-4 flex flex-col">
+      {
+        links.map((l) => (
+          <li>
+            <a
+              class="flex items-center min-h-[44px] text-base text-slate-200 hover:text-dcc-gold transition-colors"
+              href={l.href}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="pt-2">
+        <a
+          href="/#contact"
+          class="flex items-center justify-center rounded-lg h-11 px-6 bg-dcc-gold text-dcc-navy text-base font-bold"
+        >
+          Agendar Consulta
+        </a>
+      </li>
+    </ul>
+  </nav>
 </header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.getElementById("mobile-menu");
+
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+      menu.classList.toggle("hidden", !open);
+    };
+
+    toggle.addEventListener("click", () =>
+      setOpen(toggle.getAttribute("aria-expanded") !== "true"),
+    );
+    // Al elegir un enlace (anclas de la misma página) se cierra el menú.
+    menu.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest("a")) setOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>

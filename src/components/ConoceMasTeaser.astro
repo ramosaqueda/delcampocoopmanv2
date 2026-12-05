@@ -1,0 +1,58 @@
+---
+// Avance de "Conoce más" para la home: las primeras fichas, enlazadas a /recursos.
+import { getConoceMas, formatNumber } from "../lib/content";
+
+const fichas = (await getConoceMas()).slice(0, 4);
+---
+
+<section class="py-20 md:py-24 bg-dcc-light" id="conoce-mas" aria-labelledby="conoce-mas-teaser-title">
+  <div class="px-6 md:px-10 max-w-[1280px] mx-auto">
+    <div
+      class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12"
+    >
+      <h2
+        id="conoce-mas-teaser-title"
+        class="font-serif text-3xl md:text-4xl font-bold text-dcc-navy pl-4 border-l-4 border-dcc-gold"
+      >
+        Conoce más
+      </h2>
+      <a
+        href="/recursos#conoce-mas"
+        class="inline-flex items-center gap-2 min-h-[44px] text-dcc-gold-dark font-bold hover:text-dcc-navy transition-colors group"
+      >
+        Ver todas las fichas
+        <span
+          class="material-symbols-outlined transition-transform group-hover:translate-x-1"
+          aria-hidden="true">arrow_forward</span
+        >
+      </a>
+    </div>
+    <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {
+        fichas.map((f) => (
+          <li>
+            <a
+              href={`/recursos#${f.id}`}
+              class="group flex flex-col h-full p-6 rounded-xl bg-white border border-slate-200 shadow-sm hover:border-dcc-gold-dark/50 hover:shadow-md transition-[border-color,box-shadow] duration-300"
+            >
+              <span
+                class="font-serif text-xl font-bold text-dcc-gold-dark mb-3"
+                aria-hidden="true"
+              >
+                {formatNumber(f.data.order)}
+              </span>
+              <h3 class="font-serif text-lg font-bold text-dcc-navy leading-snug group-hover:underline decoration-dcc-gold-dark underline-offset-4">
+                {f.data.title}
+              </h3>
+              {f.data.subtitle && (
+                <p class="mt-2 text-sm font-bold uppercase tracking-wider text-dcc-navy/80">
+                  {f.data.subtitle}
+                </p>
+              )}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

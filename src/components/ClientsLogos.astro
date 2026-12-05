@@ -1,0 +1,161 @@
+---
+// Carrusel de logos de clientes (CSS puro, sin JS).
+// - Desplazamiento infinito; se pausa con hover o foco de teclado.
+// - Logos en gris; a color en hover.
+// - Con prefers-reduced-motion, o con pocos logos, se muestra como grilla estática.
+// Si no hay clientes publicados, la sección no se renderiza.
+import { Image } from "astro:assets";
+import { getClientes } from "../lib/content";
+
+const clientes = await getClientes();
+const MIN_FOR_SCROLL = 5;
+const animated = clientes.length >= MIN_FOR_SCROLL;
+// Velocidad constante: ~3.5 s por logo.
+const duration = `${clientes.length * 3.5}s`;
+---
+
+{
+  clientes.length > 0 && (
+    <section id="clientes" class="py-20 md:py-24 bg-white scroll-mt-20" aria-labelledby="clientes-title">
+      <div class="px-6 md:px-10 max-w-[1280px] mx-auto">
+        <h2
+          id="clientes-title"
+          class="font-serif text-3xl md:text-4xl font-bold text-dcc-navy mb-12 pl-4 border-l-4 border-dcc-gold"
+        >
+          Nuestros clientes
+        </h2>
+      </div>
+
+      <div
+        class:list={["clients", { "clients--animated": animated }]}
+        style={`--clients-duration: ${duration}`}
+      >
+        <div class="clients__track">
+          {[0, 1].map((copy) => (
+            <ul
+              class="clients__list"
+              aria-hidden={copy === 1 ? "true" : undefined}
+              data-copy={copy}
+            >
+              {clientes.map((c) => {
+                const logo = (
+                  <Image
+                    src={c.data.logo}
+                    alt={copy === 0 ? c.data.name : ""}
+                    height={192}
+                    class="clients__logo"
+                  />
+                );
+                return (
+                  <li class="clients__item">
+                    {c.data.url ? (
+                      <a
+                        href={c.data.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        tabindex={copy === 1 ? -1 : undefined}
+                        class="clients__link"
+                      >
+                        {logo}
+                      </a>
+                    ) : (
+                      <span class="clients__link">{logo}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .clients {
+    overflow: hidden;
+  }
+  .clients__track {
+    display: flex;
+    justify-content: center;
+  }
+  .clients__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 3rem 4rem;
+    padding: 0 1.5rem;
+    list-style: none;
+    margin: 0;
+  }
+  /* Sin animación, la copia duplicada sobra. */
+  .clients__list[data-copy="1"] {
+    display: none;
+  }
+  .clients__item {
+    flex-shrink: 0;
+  }
+  .clients__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border-radius: 0.5rem;
+  }
+  /* Altura fija para todos: los logos cuadrados (emblemas) se ven al alto completo
+     y los horizontales quedan limitados por max-width. */
+  .clients__logo {
+    height: 5rem;
+    width: auto;
+    max-width: 12rem;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: 0.7;
+    transition:
+      filter 300ms ease,
+      opacity 300ms ease;
+  }
+  @media (min-width: 768px) {
+    .clients__logo {
+      height: 6rem;
+    }
+  }
+  .clients__link:hover .clients__logo,
+  .clients__link:focus-visible .clients__logo {
+    filter: grayscale(0);
+    opacity: 1;
+  }
+
+  /* Carrusel infinito: dos copias idénticas; se desplaza la mitad del ancho total.
+     El padding final de cada copia = gap, para que el empalme no se note. */
+  @media (prefers-reduced-motion: no-preference) {
+    .clients--animated {
+      mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    }
+    .clients--animated .clients__track {
+      justify-content: flex-start;
+      width: max-content;
+      animation: clients-scroll var(--clients-duration) linear infinite;
+    }
+    .clients--animated .clients__list {
+      flex-wrap: nowrap;
+      gap: 4rem;
+      padding: 0 4rem 0 0;
+    }
+    .clients--animated .clients__list[data-copy="1"] {
+      display: flex;
+    }
+    .clients--animated:hover .clients__track,
+    .clients--animated:focus-within .clients__track {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes clients-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

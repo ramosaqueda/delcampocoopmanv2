@@ -1,0 +1,26 @@
+---
+// Sección "Conoce más" de /recursos: fichas destacadas arriba, el resto en grilla.
+import ConoceMasCard from "./ConoceMasCard.astro";
+import { getConoceMas } from "../lib/content";
+
+const fichas = await getConoceMas();
+const destacadas = fichas.filter((f) => f.data.featured);
+const resto = fichas.filter((f) => !f.data.featured);
+---
+
+<section class="py-20 md:py-24 bg-dcc-light" id="conoce-mas" aria-labelledby="conoce-mas-title">
+  <div class="px-6 md:px-10 max-w-[1280px] mx-auto">
+    <h2
+      id="conoce-mas-title"
+      class="font-serif text-3xl md:text-4xl font-bold text-dcc-navy mb-12 pl-4 border-l-4 border-dcc-gold"
+    >
+      Conoce más
+    </h2>
+    <div class="space-y-6 lg:space-y-8">
+      {destacadas.map((entry) => <ConoceMasCard entry={entry} />)}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+        {resto.map((entry) => <ConoceMasCard entry={entry} />)}
+      </div>
+    </div>
+  </div>
+</section>

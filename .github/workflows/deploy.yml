@@ -1,0 +1,53 @@
+# Construye el sitio Astro y lo sube por FTPS al cPanel (public_html).
+# Se dispara con cada push a la rama del sitio (incluidos los commits que hace Decap CMS).
+name: Deploy a cPanel
+
+on:
+  push:
+    # Debe coincidir con `branch` en public/admin/config.yml.
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cpanel
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22 # Astro 5 exige 18.20.8, ^20.3.0 o >=22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Construir
+        run: npm run build
+
+      - name: Comprobar que admin/ y oauth/ están en dist/
+        run: |
+          test -f dist/admin/index.html
+          test -f dist/admin/config.yml
+          test -f dist/oauth/auth.php
+          test -f dist/oauth/callback.php
+
+      - name: Subir por FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./dist/
+          # La cuenta FTP ya apunta a public_html. Si apuntara a la carpeta de inicio, usar ./public_html/
+          server-dir: ./
+          # exclude: se usan los valores por defecto (.git*, .github/, node_modules/).
+          # dangerous-clean-slate NO se usa: nunca borrar todo el servidor.

@@ -1,0 +1,208 @@
+# Decap CMS · Del Campo & Coopman
+# Los campos de cada colección deben coincidir 1:1 con src/content.config.ts.
+# Si agregas o quitas un campo aquí, cámbialo también allá (o el build falla).
+
+backend:
+  name: github
+  repo: ramosaqueda/delcampocoopmanv2
+  # Rama que dispara el deploy (.github/workflows/deploy.yml); deben coincidir.
+  branch: main
+  base_url: https://delcampocoopman.cl
+  auth_endpoint: oauth/auth.php
+  commit_messages:
+    create: "Contenido: crea {{collection}} «{{slug}}»"
+    update: "Contenido: actualiza {{collection}} «{{slug}}»"
+    delete: "Contenido: elimina {{collection}} «{{slug}}»"
+    uploadMedia: "Contenido: sube «{{path}}»"
+    deleteMedia: "Contenido: elimina «{{path}}»"
+
+# Para probar en local: `npx decap-server` + `npm run dev` y abrir http://localhost:4321/admin/
+local_backend: true
+
+locale: es
+publish_mode: simple
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: servicios
+    label: Servicios
+    label_singular: Servicio
+    description: Servicios que se muestran en la página de inicio y en /servicios.
+    folder: src/content/servicios
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    identifier_field: title
+    sortable_fields: [order, title]
+    summary: "{{order}} · {{title}}"
+    fields:
+      - label: Título
+        name: title
+        widget: string
+      - label: Orden
+        name: order
+        widget: number
+        value_type: int
+        min: 1
+        hint: Define la posición del servicio y el número que se muestra (1 se ve como «01»).
+      - label: Descripción breve
+        name: summary
+        widget: text
+        required: false
+        hint: Texto corto para la tarjeta. Si se deja vacío, la tarjeta muestra solo el número y el título.
+      - label: Ocultar (borrador)
+        name: draft
+        widget: boolean
+        default: false
+        required: false
+        hint: Si está activado, el servicio no aparece en el sitio.
+      - label: Descripción larga
+        name: body
+        widget: markdown
+        required: false
+        hint: Opcional. Reservado para una futura página de detalle del servicio.
+
+  - name: conoceMas
+    label: Conoce más
+    label_singular: Ficha
+    description: Fichas explicativas que se muestran en /recursos.
+    folder: src/content/conoce-mas
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    identifier_field: title
+    sortable_fields: [order, title]
+    summary: "{{order}} · {{title}}"
+    fields:
+      - label: Título
+        name: title
+        widget: string
+      - label: Subtítulo
+        name: subtitle
+        widget: string
+        required: false
+        hint: Opcional. Por ejemplo, el nombre de la ley («Delitos económicos»).
+      - label: Orden
+        name: order
+        widget: number
+        value_type: int
+        min: 1
+        hint: Define la posición de la ficha y el número que se muestra (1 se ve como «01»).
+      - label: Destacada arriba
+        name: featured
+        widget: boolean
+        default: false
+        required: false
+        hint: Si está activada, la ficha se muestra arriba y a todo el ancho.
+      - label: Ocultar (borrador)
+        name: draft
+        widget: boolean
+        default: false
+        required: false
+        hint: Si está activado, la ficha no aparece en el sitio.
+      - label: Texto
+        name: body
+        widget: markdown
+        hint: Un párrafo por bloque. Deje una línea en blanco entre párrafos.
+
+  - name: equipo
+    label: Equipo
+    label_singular: Integrante
+    description: Perfiles que se muestran en /equipo y en la sección «La Firma» de la página de inicio.
+    folder: src/content/equipo
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    identifier_field: name
+    sortable_fields: [order, name]
+    summary: "{{order}} · {{name}}"
+    # Las fotos se guardan junto al perfil para que Astro las optimice.
+    media_folder: ""
+    public_folder: ""
+    fields:
+      - label: Nombre
+        name: name
+        widget: string
+      - label: Cargo
+        name: role
+        widget: string
+        required: false
+        hint: Por ejemplo «Abogado asociado». Opcional.
+      - label: Orden
+        name: order
+        widget: number
+        value_type: int
+        min: 1
+        hint: Posición en la página (1 aparece primero).
+      - label: Foto
+        name: photo
+        widget: image
+        hint: Foto vertical, idealmente de al menos 800 px de ancho. El sitio la recorta en formato retrato.
+      - label: Formación y trayectoria
+        name: credentials
+        widget: list
+        required: false
+        field: { label: Ítem, name: item, widget: string }
+        hint: Un ítem por título, diplomado o cargo anterior.
+      - label: Ocultar (borrador)
+        name: draft
+        widget: boolean
+        default: false
+        required: false
+        hint: Si está activado, el perfil no aparece en el sitio.
+      - label: Biografía
+        name: body
+        widget: markdown
+        required: false
+        hint: Uno a tres párrafos. Deje una línea en blanco entre párrafos.
+
+  - name: clientes
+    label: Clientes
+    label_singular: Cliente
+    description: Logos del carrusel «Nuestros clientes» en la página de inicio. Publique solo clientes que hayan autorizado aparecer en el sitio.
+    folder: src/content/clientes
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    identifier_field: name
+    sortable_fields: [order, name]
+    summary: "{{order}} · {{name}}"
+    # Los logos se guardan junto a cada cliente para que Astro los optimice.
+    media_folder: ""
+    public_folder: ""
+    fields:
+      - label: Nombre de la organización
+        name: name
+        widget: string
+        hint: Se usa como texto alternativo del logo (accesibilidad).
+      - label: Logo
+        name: logo
+        widget: image
+        hint: Preferible SVG o PNG con fondo transparente. En el sitio se muestra en gris y toma color al pasar el mouse.
+      - label: Sitio web
+        name: url
+        widget: string
+        required: false
+        hint: Opcional. Dirección completa, por ejemplo https://www.empresa.cl
+      - label: Orden
+        name: order
+        widget: number
+        value_type: int
+        min: 1
+        hint: Posición en el carrusel (1 aparece primero).
+      - label: Ocultar (borrador)
+        name: draft
+        widget: boolean
+        default: false
+        required: false
+        hint: Si está activado, el logo no aparece en el sitio.

@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import FloatingWhatsApp from "../components/FloatingWhatsApp.astro";
 
 interface Props {
   title: string;
@@ -28,8 +29,9 @@ const { title } = Astro.props;
     />
   </head>
   <body
-    class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-200 font-display antialiased selection:bg-primary selection:text-white overflow-x-hidden"
+    class="bg-dcc-light dark:bg-dcc-navy text-slate-800 dark:text-slate-200 font-display antialiased selection:bg-dcc-gold selection:text-dcc-navy overflow-x-hidden"
   >
     <slot />
+    <FloatingWhatsApp />
   </body>
 </html>

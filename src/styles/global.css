@@ -7,14 +7,14 @@
 }
 
 .glass-panel {
-  background: rgba(1, 35, 64, 0.6);
+  background: theme("colors.dcc.navy / 60%");
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .text-glow {
-  text-shadow: 0 0 20px rgba(212, 164, 17, 0.3);
+  text-shadow: 0 0 20px theme("colors.dcc.gold / 30%");
 }
 
 ::-webkit-scrollbar {
@@ -22,14 +22,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #012340;
+  background: theme("colors.dcc.navy");
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #0f3460;
+  background: theme("colors.dcc.navy-light");
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #d4a411;
+  background: theme("colors.dcc.gold");
 }

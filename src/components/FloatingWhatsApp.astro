@@ -1,0 +1,17 @@
+---
+// Botón flotante para escribir por WhatsApp, visible en todas las páginas.
+// Colores de marca (dorado + navy) en lugar del verde de WhatsApp: un solo acento (CLAUDE.md §5).
+import WhatsAppIcon from "./WhatsAppIcon.astro";
+import { contact } from "../data/contact";
+---
+
+<a
+  href={contact.whatsapp.href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Escribir por WhatsApp (se abre en una pestaña nueva)"
+  title="Escríbanos por WhatsApp"
+  class="fixed bottom-5 right-5 md:bottom-8 md:right-8 z-40 flex items-center justify-center w-14 h-14 rounded-full bg-dcc-gold text-dcc-navy shadow-lg shadow-dcc-navy/30 hover:brightness-110 hover:scale-105 transition-transform duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dcc-gold"
+>
+  <WhatsAppIcon class="w-7 h-7" />
+</a>

@@ -1,0 +1,36 @@
+---
+// Tarjeta de integrante para la home (fondo claro). Enlaza a su perfil en /equipo.
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  entry: CollectionEntry<"equipo">;
+}
+
+const { entry } = Astro.props;
+const { name, role, photo } = entry.data;
+---
+
+<a
+  href={`/equipo#${entry.id}`}
+  class="group flex items-center gap-5 p-5 rounded-xl bg-white border border-slate-200 shadow-sm hover:border-dcc-gold-dark/40 hover:shadow-md transition-[border-color,box-shadow] duration-300"
+>
+  <Image
+    src={photo}
+    alt=""
+    width={160}
+    height={160}
+    format="webp"
+    class="w-20 h-20 rounded-full object-cover object-top flex-shrink-0"
+  />
+  <div class="min-w-0">
+    <h3 class="font-serif text-lg font-bold text-dcc-navy leading-snug">{name}</h3>
+    {role && <p class="text-sm font-bold uppercase tracking-wider text-dcc-gold-dark mt-1">{role}</p>}
+    <span
+      class="inline-flex items-center gap-1 mt-2 text-sm font-bold text-dcc-navy group-hover:underline decoration-dcc-gold-dark underline-offset-4"
+    >
+      Ver perfil
+      <span class="material-symbols-outlined text-base transition-transform group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
+    </span>
+  </div>
+</a>
